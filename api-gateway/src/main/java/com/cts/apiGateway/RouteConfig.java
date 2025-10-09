@@ -51,8 +51,8 @@ public class RouteConfig {
                         .uri("lb://USER-SERVICE"))
 
                 // Rule 1: Public access to view review (GET requests)
-                .route("review-service-public", r -> r.path("/review-api/reviews/**")
-//                        .and().method(HttpMethod.GET) // Apply only to GET
+                .route("review-service-public", r -> r.path("/review-api/reviews/package/**")
+                        .and().method(HttpMethod.GET) // Apply only to GET
                         .uri("lb://REVIEW-SERVICE"))
 
                 // Rule 2: User-only access to create review
@@ -60,6 +60,14 @@ public class RouteConfig {
 //                        .and().method(HttpMethod.POST)
 //
 //                        .uri("lb://REVIEW-SERVICE"))
+                .route("review-service-protected", r -> r.path("/review-api/reviews")
+                        .and().method(HttpMethod.POST)
+                        .filters(f -> f.filter(authFilter.apply(new AuthenticationFilter.Config("ROLE_USER")))) // SECURE IT!
+                        .uri("lb://REVIEW-SERVICE"))
+                .route("review-service-protected-reply", r -> r.path("/review-api/reviews/{id}/reply")
+                        .and().method(HttpMethod.PATCH)
+                        .filters(f -> f.filter(authFilter.apply(new AuthenticationFilter.Config("ROLE_AGENT")))) // SECURE IT!
+                        .uri("lb://REVIEW-SERVICE"))
                 .build();
     }
 }
